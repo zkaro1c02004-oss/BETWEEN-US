@@ -86,7 +86,7 @@
   gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA,gl.RGBA,gl.UNSIGNED_BYTE,artwork);
   ready=true; hero.prepend(surface); resize(); sync();
  };
- artwork.src='assets/flame-reference.png';
+ artwork.src='assets/flame-reference.webp';
  hero.addEventListener('pointermove',event=>{
   if (!finePointer.matches || motionPreference.matches || event.pointerType==='touch') return;
   const bounds=hero.getBoundingClientRect();

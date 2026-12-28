@@ -30,7 +30,7 @@
    flamePixels = context.getImageData(0, 0, maskWidth, maskHeight).data;
    if (active) scheduleColor();
   }, { once: true });
-  artwork.src = new URL('assets/flame-reference.png', document.baseURI).href;
+  artwork.src = new URL('assets/flame-reference.webp', document.baseURI).href;
  }
 
  function heroBackdrop() {

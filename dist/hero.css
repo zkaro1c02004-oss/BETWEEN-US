@@ -51,7 +51,7 @@ textarea:focus, select:focus { outline-color: #fff; }
 
 
 /* Original reference artwork; WebGL only displaces the image, preserving its colors and grain. */
-.hero { background: #020e16 url('assets/flame-reference.png') center / 100% 100% no-repeat; }
+.hero { background: #020e16 url('assets/flame-reference.webp') center / 100% 100% no-repeat; }
 .flame-canvas { position:absolute; inset:0; width:100%; height:100%; z-index:-1; pointer-events:none; }
 .hero-name-intro { position:relative; z-index:1; text-shadow:0 2px 22px rgb(0 10 35 / 15%); }
 
@@ -78,7 +78,7 @@ textarea:focus, select:focus { outline-color: #fff; }
  inset: 0;
  z-index: -2;
  pointer-events: none;
- background: url("assets/flame-reference.png") center / 100% 100% no-repeat;
+ background: url("assets/flame-reference.webp") center / 100% 100% no-repeat;
 }
 .hero::before, .flame-canvas { filter: url("assets/flame-white.svg#white-shadows"); }
 .hero::after {

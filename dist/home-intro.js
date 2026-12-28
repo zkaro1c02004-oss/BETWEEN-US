@@ -42,7 +42,7 @@
 
  root.dataset.homeOpening = celebration ? 'celebration' : '';
  intro.hidden = false;
- const timeout = setTimeout(close, celebration ? 14000 : 5500);
+ const timeout = alternate ? setTimeout(close, 5500) : 0;
  skip.addEventListener('click', close, { signal: listeners.signal });
  addEventListener('keydown', event => {
   if (event.key === 'Escape') close();
@@ -56,9 +56,28 @@
  reducedMotion.addEventListener('change', close, { signal: listeners.signal });
 
  const artwork = new Image();
- artwork.src = 'assets/flame-reference.png';
+ artwork.fetchPriority = 'high';
+ artwork.src = 'assets/flame-reference.webp';
  const artworkReady = artwork.decode();
- (celebration ? showOpening(artworkReady) : artworkReady).then(async () => {
+ playOpening().catch(close);
+
+ async function playOpening() {
+  if (celebration) {
+   await showOpening(artworkReady);
+   if (intro.hidden) return;
+   if (!preview) {
+    const reveal = intro.animate([{ opacity: 1 }, { opacity: 0 }], {
+     duration: 240, easing, fill: 'forwards',
+    });
+    animations.push(reveal);
+    await Promise.all([reveal.finished, enterText()]);
+    close();
+    return;
+   }
+   await showPhrases();
+  } else {
+   await artworkReady;
+  }
   if (intro.hidden) return;
   const assembleDuration = celebration ? 2850 : 2900;
   const canvas = document.createElement('canvas');
@@ -98,15 +117,9 @@
   canvas.remove();
   await enterText();
   close();
- }).catch(close);
+ }
 
- async function showOpening(ready) {
-  const titleFont = document.fonts.load('700 100px "NeuroX Bold Rounded"', '0123456789').catch(() => {});
-  let loaded = false;
-  const assetsReady = Promise.all([ready, titleFont]).then(() => { loaded = true; });
-  // Keep the count's first frame in the title font even on a cold load.
-  await Promise.race([titleFont, assetsReady]);
-  if (intro.hidden) return;
+ async function showOpening(artworkReady) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('2d');
   if (!context) throw new Error('Canvas unavailable');
@@ -114,8 +127,8 @@
   number.className = 'home-intro-count';
   number.setAttribute('role', 'progressbar');
   number.setAttribute('aria-label', '首页加载进度');
-  number.setAttribute('aria-valuenow', '0');
-  number.textContent = '0';
+  number.setAttribute('aria-valuenow', '1');
+  number.textContent = '1';
   scene.append(canvas);
   intro.append(number);
   listeners.signal.addEventListener('abort', () => {
@@ -123,26 +136,40 @@
    number.remove();
   }, { once: true });
 
+  let target = 1;
+  const track = (ready, weight) => ready.then(() => { target += weight; });
+  const pageReady = document.readyState === 'complete' ? Promise.resolve() : new Promise(resolve => {
+   addEventListener('load', resolve, { once: true, signal: listeners.signal });
+  });
+  const titleFont = document.fonts.load('700 100px "NeuroX Bold Rounded"').catch(() => {});
+  const assetsReady = Promise.all([
+   track(artworkReady, 50),
+   track(titleFont, 15),
+   track(pageReady.then(() => document.fonts.ready), 34),
+  ]);
   const start = performance.now();
-  let value = 0;
+  let previous = start;
+  let value = 1;
+  let completedAt;
   await Promise.all([assetsReady, new Promise(resolve => {
    listeners.signal.addEventListener('abort', resolve, { once: true });
    function update(now) {
     const elapsed = now - start;
-    const target = Math.min(loaded ? 100 : 90, elapsed / 16);
-    value = Math.min(100, value + Math.min(5, Math.max(0, target - value)));
+    value = Math.min(target, value + Math.min(50, now - previous) * .12);
+    previous = now;
     const count = Math.floor(value);
     if (number.textContent !== String(count)) {
      number.textContent = count;
      number.setAttribute('aria-valuenow', String(count));
     }
     drawRing(context, value / 100, elapsed);
-    if (value === 100 && elapsed > 1830) resolve();
+    if (value === 100) completedAt ??= now;
+    if (completedAt !== undefined && now - completedAt >= 120) resolve();
     else frame = requestAnimationFrame(update);
    }
    update(start);
   })]);
-  if (intro.hidden) return;
+  if (intro.hidden || !preview) return;
   const exit = [number, canvas].map(element => element.animate(
    [{ opacity: 1 }, { opacity: 0, transform: 'scale(1.06)' }],
    { duration: 240, easing, fill: 'forwards' }
@@ -151,7 +178,9 @@
   await Promise.all(exit.map(animation => animation.finished));
   canvas.remove();
   number.remove();
+ }
 
+ async function showPhrases() {
   const title = document.createElement('div');
   title.className = 'home-intro-phrase';
   const corners = hero.querySelector('.hero-bottom').cloneNode(true);
