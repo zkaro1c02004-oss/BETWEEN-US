@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>AND YOU 背景动效预览 · BETWEEN US</title>
+ <link rel="stylesheet" href="style.css">
+ <link rel="stylesheet" href="hero.css">
+ <style>
+  .background-preview { width: min(100% - 28px, 1180px); margin: 0 auto; padding-block: clamp(18px, 4vw, 44px); }
+  .preview-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 20px; }
+  .preview-toolbar h1 { margin: 0; font-size: clamp(18px, 3vw, 26px); line-height: 1.3; letter-spacing: 0; }
+  .preview-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+  .preview-controls button {
+   min-height: 44px;
+   padding: 8px 12px;
+   border: 1px solid rgb(226 235 255 / 50%);
+   border-radius: 3px;
+   background: transparent;
+   color: white;
+   font-size: .875rem;
+  }
+  .preview-controls button[aria-pressed="true"] { background: #f7f4eb; border-color: #f7f4eb; color: #142956; }
+  .preview-controls button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+  .effect-description { min-height: 1.6em; margin: 12px 0 18px; color: #e3ebff; font-size: .875rem; line-height: 1.6; }
+  #reply {
+   position: relative;
+   isolation: isolate;
+   overflow: hidden;
+   display: grid;
+   align-content: center;
+   min-height: clamp(430px, 72svh, 700px);
+   padding: 38px clamp(18px, 6vw, 80px);
+   border: 1px solid rgb(226 235 255 / 32%);
+  }
+  #reply .reply-message { text-align: left; }
+  .preview-background { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+  #toggle-motion { min-width: 70px; }
+ </style>
+</head>
+<body>
+ <main class="background-preview">
+  <div class="preview-toolbar">
+   <h1>回信背景动效</h1>
+   <div class="preview-controls" role="group" aria-label="背景动效方案">
+    <button type="button" data-choice="water" aria-pressed="true">A · 水光折射</button>
+    <button type="button" data-choice="silk" aria-pressed="false">B · 蓝色缎面</button>
+    <button type="button" data-choice="grid" aria-pressed="false">C · 漂浮点阵</button>
+    <button type="button" data-choice="type" aria-pressed="false">D · 巨字浮影</button>
+    <button type="button" data-choice="orbit" aria-pressed="false">E · 双轨星环</button>
+    <button type="button" data-choice="glass" aria-pressed="false">F · 几何切光</button>
+    <button type="button" id="toggle-motion">暂停</button>
+   </div>
+  </div>
+  <p class="effect-description" role="status"></p>
+  <section id="reply" aria-labelledby="reply-title">
+   <canvas class="preview-background" aria-hidden="true"></canvas>
+   <div class="reply-heading">
+    <h2 id="reply-title"><span class="reply-title-word" lang="en">AND YOU</span></h2>
+    <p class="reply-subtitle">现在，换你说了。</p>
+   </div>
+   <div class="reply-message">
+    <div class="reply-reading-header"><p class="reply-label" lang="en">Your Reply</p></div>
+    <p class="reply-empty">想说的话，从这里写起。</p>
+   </div>
+  </section>
+ </main>
+ <script>
+  const descriptions = {
+   water: '像晴天水面把光反到墙上，浅蓝纹路慢慢交汇、分开。',
+   silk: '深蓝和浅蓝的宽幅褶皱持续起伏，像有光从缎面上流过去。',
+   grid: '外沿的小光点沿着弯曲的网格漂浮，中间留出安静的写信空间。',
+   type: '放大的 AND 和 YOU 变成浅蓝线稿，在画面两边缓慢错位漂移。',
+   orbit: '两条细长的椭圆轨道交错，短短的光尾沿着轨道绕行。',
+   glass: '几片深浅不同的斜向蓝面缓慢错开，细细的亮边在交界处游走。',
+  };
+  const scene = document.querySelector('#reply');
+  const canvas = document.querySelector('.preview-background');
+  const context = canvas.getContext('2d', { alpha: false });
+  const description = document.querySelector('.effect-description');
+  const choices = document.querySelectorAll('[data-choice]');
+  const toggle = document.querySelector('#toggle-motion');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const blue = [49, 91, 232];
+  const requested = new URLSearchParams(location.search).get('effect');
+  let effect = Object.hasOwn(descriptions, requested) ? requested : 'water';
+  let paused = motion.matches;
+  let frame = 0;
+  let lastPaint = 0;
+  let time = 0;
+  let image;
+  let edgeWeights;
+
+  function edgeWeight(x, y) {
+   const dx = (x - .5) / .34;
+   const dy = (y - .52) / .45;
+   return 1 - .93 * Math.exp(-dx * dx - dy * dy);
+  }
+
+  function water(x, y, clock) {
+   const u = x * 13 + y * 4.5;
+   const v = y * 15 - x * 4;
+   const first = Math.abs(Math.sin(u + .8 * Math.sin(v * .73 + clock * .67) + .65 * Math.sin(x * 9 - clock * .36)));
+   const second = Math.abs(Math.sin(v + .84 * Math.sin(u * .67 - clock * .48) + .53 * Math.cos(y * 9 + clock * .43)));
+   const edge = 1 - Math.min(first, second);
+   const light = edge ** 11 * .65 + edge ** 4 * .35;
+   return light * (16 + 36 * Math.max(first, second)) - 7;
+  }
+
+  function silk(x, y, clock) {
+   const drift = x * 4.3 + clock * .31;
+   const fold = y + .27 * x + .17 * Math.sin(drift) + .06 * Math.sin(drift * 2.2 - clock * .25);
+   const lip = (fold - .76) / .063;
+   const curve = (fold - .57) / .23;
+   const shadow = (fold - .85) / .16;
+   const reflected = (fold - 1.14) / .085;
+   return 43 * Math.exp(-lip * lip) + 26 * Math.exp(-curve * curve)
+    - 42 * Math.exp(-shadow * shadow) + 29 * Math.exp(-reflected * reflected);
+  }
+
+  function glass(x, y, clock) {
+   const first = x + .48 * y - .55 - .28 * Math.sin(clock * .3);
+   const second = 1 - x + .29 * y - .74 - .24 * Math.cos(clock * .24);
+   const face = first > 0 ? 43 * Math.exp(-first / .26) : 0;
+   const shade = second > 0 ? 34 * Math.exp(-second / .21) : 0;
+   const seam = 27 * Math.exp(-Math.abs(first) * 110) + 17 * Math.exp(-Math.abs(second) * 104);
+   return face - shade + seam;
+  }
+
+  function clearCanvas() {
+   context.fillStyle = '#315be8';
+   context.fillRect(0, 0, canvas.width, canvas.height);
+  }
+
+  function paintGrid() {
+   const { width, height } = canvas;
+   clearCanvas();
+   for (let row = -1; row <= 26; row++) {
+    for (let col = -1; col <= 38; col++) {
+     const x = col / 37;
+     const y = row / 25;
+     const bend = Math.sin(x * 9 + y * 5 - time * .62);
+     const drift = Math.sin(y * 7 - x * 5 + time * .38);
+     const weight = edgeWeight(x, y);
+     context.fillStyle = 'rgba(181, 208, 255, ' + weight * (.23 + .35 * (bend + 1) / 2) + ')';
+     context.beginPath();
+     context.arc((x + .025 * drift) * width, (y + .045 * bend) * height, .33 + .58 * weight, 0, Math.PI * 2);
+     context.fill();
+    }
+   }
+  }
+
+  function paintType() {
+   const { width, height } = canvas;
+   const size = Math.max(height * 1.06, width * .43);
+   const drift = Math.sin(time * .35);
+   clearCanvas();
+   const letters = [
+    { text: 'AND', x: .15 + .06 * drift, y: .33 + .11 * drift, angle: -.14 + .04 * drift },
+    { text: 'YOU', x: .86 - .048 * drift, y: .68 - .10 * drift, angle: .11 - .035 * drift },
+   ];
+   context.save();
+   context.font = '700 ' + size + 'px "NeuroX Bold Rounded", Rany, sans-serif';
+   context.textAlign = 'center';
+   context.textBaseline = 'middle';
+   context.lineWidth = .65;
+   context.strokeStyle = 'rgba(175, 202, 255, .36)';
+   for (const letter of letters) {
+    context.save();
+    context.translate(width * letter.x, height * letter.y);
+    context.rotate(letter.angle);
+    context.strokeText(letter.text, 0, 0);
+    context.restore();
+   }
+   context.restore();
+  }
+
+  function paintOrbits() {
+   const { width, height } = canvas;
+   clearCanvas();
+   const trajectories = [
+    { x: .47, y: .46, width: .48, height: .25, angle: -.36, phase: .4, speed: .42 },
+    { x: .54, y: .58, width: .46, height: .27, angle: .31, phase: 2.4, speed: -.35 },
+   ];
+   for (const orbit of trajectories) {
+    context.save();
+    context.translate(width * orbit.x, height * orbit.y);
+    context.rotate(orbit.angle + .035 * Math.sin(time * .22));
+    const rx = width * orbit.width;
+    const ry = height * orbit.height;
+    const head = orbit.phase + time * orbit.speed;
+    context.beginPath();
+    context.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    context.strokeStyle = 'rgba(170, 197, 255, .28)';
+    context.lineWidth = .48;
+    context.stroke();
+    const tail = Math.sign(orbit.speed) * .85;
+    for (let part = 0; part < 12; part++) {
+     const start = head - tail + tail * part / 12;
+     const end = start + tail / 12;
+     context.beginPath();
+     context.ellipse(0, 0, rx, ry, 0, start, end, tail < 0);
+     context.strokeStyle = 'rgba(199, 218, 255, ' + (.16 + .48 * part / 12) + ')';
+     context.lineWidth = .65 + part * .04;
+     context.stroke();
+    }
+    context.beginPath();
+    context.arc(rx * Math.cos(head), ry * Math.sin(head), 1.15, 0, Math.PI * 2);
+    context.fillStyle = '#dce7ff';
+    context.fill();
+    context.restore();
+   }
+  }
+
+  const surfaces = { water, silk, glass };
+  const drawings = { grid: paintGrid, type: paintType, orbit: paintOrbits };
+
+  function paint() {
+   if (!context || !image) return;
+   if (Object.hasOwn(drawings, effect)) {
+    drawings[effect]();
+    return;
+   }
+   const { width, height } = canvas;
+   const render = surfaces[effect];
+   for (let row = 0; row < height; row++) {
+    const y = row / height;
+    for (let col = 0; col < width; col++) {
+     const index = row * width + col;
+     const shift = render(col / width, y, time) * edgeWeights[index];
+     image.data[index * 4] = blue[0] + shift * .85;
+     image.data[index * 4 + 1] = blue[1] + shift;
+     image.data[index * 4 + 2] = blue[2] + shift * .4;
+    }
+   }
+   context.putImageData(image, 0, 0);
+  }
+
+  function resize() {
+   if (!context) return;
+   const { clientWidth, clientHeight } = scene;
+   const scale = Math.min(1, 360 / clientWidth, 220 / clientHeight);
+   canvas.width = Math.max(1, Math.round(clientWidth * scale));
+   canvas.height = Math.max(1, Math.round(clientHeight * scale));
+   image = context.createImageData(canvas.width, canvas.height);
+   edgeWeights = new Float32Array(canvas.width * canvas.height);
+   for (let row = 0; row < canvas.height; row++) {
+    for (let col = 0; col < canvas.width; col++) {
+     const index = row * canvas.width + col;
+     edgeWeights[index] = edgeWeight(col / canvas.width, row / canvas.height);
+     image.data[index * 4 + 3] = 255;
+    }
+   }
+   paint();
+  }
+
+  function tick(now) {
+   if (now - lastPaint >= 33) {
+    time += Math.min(.1, (now - lastPaint) / 1000);
+    lastPaint = now;
+    paint();
+   }
+   frame = requestAnimationFrame(tick);
+  }
+
+  function syncPlayback() {
+   cancelAnimationFrame(frame);
+   toggle.textContent = paused ? '播放' : '暂停';
+   if (context && !paused && !document.hidden) {
+    lastPaint = performance.now();
+    frame = requestAnimationFrame(tick);
+   }
+  }
+
+  function select(next) {
+   effect = next;
+   for (const choice of choices) {
+    choice.setAttribute('aria-pressed', String(choice.dataset.choice === effect));
+   }
+   description.textContent = descriptions[effect];
+   paint();
+  }
+
+  for (const choice of choices) {
+   choice.addEventListener('click', () => select(choice.dataset.choice));
+  }
+  toggle.addEventListener('click', () => {
+   paused = !paused;
+   syncPlayback();
+  });
+  motion.addEventListener('change', () => {
+   paused = motion.matches;
+   syncPlayback();
+  });
+  document.addEventListener('visibilitychange', syncPlayback);
+  window.addEventListener('resize', resize);
+  select(effect);
+  resize();
+  document.fonts.ready.then(paint);
+  syncPlayback();
+ </script>
+</body>
+</html>

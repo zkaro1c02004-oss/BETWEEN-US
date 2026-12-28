@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BETWEEN US · 片尾预览</title>
+<link rel="preload" href="assets/neurox-bold-rounded.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+@font-face {
+  font-family: Rany;
+  src: url("assets/rany-regular.otf") format("opentype");
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "NeuroX Bold Rounded";
+  src: url("assets/neurox-bold-rounded.woff2") format("woff2");
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  --ink: #f4f5ff;
+  --muted: #eef2ff;
+  --electric-blue: #315be8;
+  --ease-out: cubic-bezier(.23,1,.32,1);
+  color-scheme: dark;
+  font-family: system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--electric-blue);
+}
+* { box-sizing: border-box; }
+body { margin: 0; overscroll-behavior-y: none; }
+a { color: inherit; }
+button { font: inherit; }
+:focus-visible { outline: 2px solid #afcaff; outline-offset: 5px; }
+.prelude {
+  min-height: 39svh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 18px;
+  padding: 48px 24px;
+  background: var(--electric-blue);
+  text-align: center;
+}
+.prelude h1 {
+  margin: 0;
+  font: 700 clamp(72px, 13vw, 150px)/.8 "NeuroX Bold Rounded", sans-serif;
+  letter-spacing: .015em;
+}
+.prelude a { text-decoration: none; font-size: 13px; letter-spacing: .08em; }
+</style>
+<link rel="stylesheet" href="finale-letters.css?v=hide-recovery-trails"><script defer src="finale-letters.js?v=hide-recovery-trails"></script></head>
+<body>
+  <header class="prelude">
+    <h1>AND YOU</h1>
+    <a href="#finale">滑到故事最后 ↓</a>
+  </header>
+<footer class="finale" id="finale" aria-label="片尾">
+ <div class="finale-stage"><div class="finale-lockup">
+  <h2 class="finale-title" aria-label="BETWEEN US"><span class="finale-demo-title" role="presentation" aria-label="BETWEEN US"><span class="finale-word" aria-hidden="true">BETWEEN</span><span class="finale-word" aria-hidden="true">US</span></span></h2>
+  <p class="finale-signoff" lang="en">The story goes on.</p>
+ </div></div>
+</footer>
+</body>
+</html>

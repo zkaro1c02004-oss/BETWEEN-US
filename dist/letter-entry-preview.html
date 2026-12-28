@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>信封入场预览 · BETWEEN US</title>
+ <link rel="stylesheet" href="style.css">
+ <link rel="stylesheet" href="hero.css">
+ <link rel="stylesheet" href="letter.css">
+ <link rel="preload" href="assets/neurox-bold-rounded.woff2" as="font" type="font/woff2" crossorigin>
+ <style>
+  body {
+   display: grid;
+   grid-template-rows: auto 1fr;
+   min-height: 100svh;
+  }
+
+  .preview-controls {
+   z-index: 8;
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   justify-content: space-between;
+   gap: 12px 24px;
+   padding: 12px 4vw;
+   border-bottom: 1px solid rgb(255 255 255 / 24%);
+   background: #102355;
+   color: #fff;
+  }
+
+  .preview-title { font-size: 15px; font-weight: 700; }
+  .preview-options { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  .preview-controls button {
+   padding: 0 12px;
+   min-height: 44px;
+   border: 1px solid transparent;
+   border-radius: 4px;
+   background: transparent;
+   color: inherit;
+   font-size: 14px;
+   white-space: nowrap;
+  }
+
+  .preview-controls button[aria-pressed="true"] { background: #faf8ef; color: #102355; }
+  .preview-controls button:focus-visible { outline-color: #fff; outline-offset: 2px; }
+  .preview-controls .preview-replay { border-color: rgb(255 255 255 / 48%); margin-inline-start: 8px; }
+  @media (hover: hover) {
+   .preview-controls button:hover { border-color: #faf8ef; }
+  }
+
+  main { display: grid; }
+  #letter { min-block-size: 0; overflow: clip; }
+  .title-window, .title-line { display: block; }
+  .title-window { overflow: clip; overflow-clip-margin: .06em; }
+
+  .preview-envelope {
+   position: relative;
+   width: min(86%, 515px);
+   aspect-ratio: 1.78;
+   pointer-events: none;
+  }
+
+  .preview-envelope .letter-scene { width: 100%; height: 100%; }
+  .preview-wipe, .preview-shadow { position: absolute; inset: 0; opacity: 0; }
+  .preview-wipe { background: linear-gradient(100deg, #f0ede1, #faf8ef); }
+  .preview-shadow { inset: 83% 3% -2%; border-radius: 50%; background: #101f55; filter: blur(15px); }
+
+  @media (max-width: 740px) {
+   #letter { padding-block: 38px 24px; }
+   .preview-controls { gap: 8px 16px; }
+   .preview-controls button { padding-inline: 7px; font-size: 13px; }
+   .preview-controls .preview-replay { margin-inline-start: 3px; }
+  }
+ </style>
+</head>
+<body>
+ <div class="preview-controls">
+  <span class="preview-title">信封入场预览</span>
+  <div class="preview-options" aria-label="入场方案" role="group">
+   <button data-variant="a" type="button" aria-pressed="false">A 杂志开篇</button>
+   <button data-variant="b" type="button" aria-pressed="true">B 斜切揭幕</button>
+   <button data-variant="c" type="button" aria-pressed="false">C 把信递给你</button>
+   <button class="preview-replay" type="button">重播 ↻</button>
+  </div>
+ </div>
+ <main>
+  <section id="letter" class="letter" aria-labelledby="letter-title">
+   <div class="letter-layout">
+    <div class="letter-heading">
+     <div class="letter-copy">
+      <p class="letter-eyebrow" lang="en">A Letter for You</p>
+      <h2 id="letter-title" lang="en"><span class="title-window"><span class="title-line">Some words that</span></span> <span class="title-window"><span class="title-line">only belong to us</span></span></h2>
+      <p class="letter-subtitle">一些只属于我们的话</p>
+     </div>
+    </div>
+    <div class="letter-display" aria-hidden="true">
+     <div class="preview-envelope">
+      <div class="preview-shadow"></div>
+      <div class="letter-scene">
+       <span class="letter-sheet"></span>
+       <span class="letter-envelope-pocket"></span>
+      </div>
+      <div class="preview-wipe"></div>
+     </div>
+    </div>
+   </div>
+  </section>
+ </main>
+ <script>
+  const options = document.querySelectorAll('[data-variant]');
+  const copy = document.querySelector('.letter-copy');
+  const eyebrow = document.querySelector('.letter-eyebrow');
+  const lines = document.querySelectorAll('.title-line');
+  const subtitle = document.querySelector('.letter-subtitle');
+  const envelope = document.querySelector('.preview-envelope');
+  const scene = document.querySelector('.letter-scene');
+  const wipe = document.querySelector('.preview-wipe');
+  const shadow = document.querySelector('.preview-shadow');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  const easeOut = getComputedStyle(document.documentElement).getPropertyValue('--ease-out').trim();
+  let selected = 'b';
+  let animations = [];
+  let played = false;
+
+  function animate(element, frames, duration, delay = 0, easing = easeOut) {
+   animations.push(element.animate(frames, { duration, delay, easing, fill: 'both' }));
+  }
+
+  function rise(element, distance, duration, delay) {
+   animate(element, [
+    { opacity: 0, transform: 'translateY(' + distance + ')' },
+    { opacity: 1, transform: 'translateY(0)' },
+   ], duration, delay);
+  }
+
+  const sequences = {
+   a() {
+    rise(eyebrow, '8px', 340, 0);
+    lines.forEach((line, index) => {
+     animate(line, [{ transform: 'translateY(110%)' }, { transform: 'translateY(0)' }], 500, 90 + index * 75);
+    });
+    animate(envelope, [
+     { opacity: 0, transform: 'translateX(12%)' },
+     { opacity: 1, transform: 'translateX(0)' },
+    ], 500, 260);
+    rise(subtitle, '9px', 340, 430);
+   },
+   b() {
+    const entryEase = 'cubic-bezier(.32,.72,0,1)';
+    animate(scene, [
+     { clipPath: 'polygon(121% 0, 150% 0, 150% 100%, 145% 100%)' },
+     { clipPath: 'polygon(-32% 0, 150% 0, 150% 100%, -8% 100%)' },
+    ], 850, 0, entryEase);
+    animate(wipe, [
+     { opacity: 1, clipPath: 'polygon(105% 0, 121% 0, 145% 100%, 129% 100%)' },
+     { opacity: 1, clipPath: 'polygon(-48% 0, -32% 0, -8% 100%, -24% 100%)' },
+    ], 850, 0, entryEase);
+    rise(copy, '14px', 630, 310);
+   },
+   c() {
+    animate(shadow, [
+     { opacity: 0, transform: 'translate(20%, 45%) scale(.84)' },
+     { opacity: .5, transform: 'translate(0, 8%) scale(1.04)', offset: .68 },
+     { opacity: .3, transform: 'translate(0, 0) scale(.96)' },
+    ], 620);
+    animate(scene, [
+     { opacity: 0, transform: 'translate(20%, 25%) rotate(9deg) scale(.95)' },
+     { opacity: 1, transform: 'translate(0, 0) rotate(0) scale(1)' },
+    ], 620);
+    rise(copy, '12px', 500, 365);
+   },
+  };
+
+  function play(variant) {
+   selected = variant;
+   played = true;
+   for (const button of options) {
+    button.setAttribute('aria-pressed', String(button.dataset.variant === selected));
+   }
+   for (const animation of animations) animation.cancel();
+   animations = [];
+   if (!motion.matches) sequences[selected]();
+  }
+
+  for (const button of options) {
+   button.addEventListener('click', () => play(button.dataset.variant));
+  }
+  document.querySelector('.preview-replay').addEventListener('click', () => play(selected));
+  motion.addEventListener('change', () => play(selected));
+  document.fonts.ready.then(() => {
+   if (!played) play(selected);
+  });
+ </script>
+</body>
+</html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>In Sync · 绿色预览</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="hero.css?v=c32-title-2">
+<link rel="stylesheet" href="sync.css?v=c32-title-2">
+<style>
+  body { background: #000; }
+  .green-picker {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    padding: 12px 4vw;
+    background: #141414;
+    color: #f5f7ff;
+    border-bottom: 1px solid #353535;
+  }
+  .green-picker fieldset {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    border: 0;
+    padding: 0;
+    margin: 0;
+    min-inline-size: 0;
+  }
+  .green-picker legend { float: left; margin: 0 14px 0 0; padding: 10px 0; font-size: 14px; }
+  .green-picker label {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    position: relative;
+    padding: 8px 12px;
+    min-height: 40px;
+    border: 1px solid #575757;
+    border-radius: 24px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-size: 13px;
+  }
+  .green-picker label:has(:checked) { border-color: var(--swatch); background: #2a2a2a; }
+  .green-picker label:has(:focus-visible) { outline: 2px solid white; outline-offset: 2px; }
+  .green-picker input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+  .green-picker i { width: 10px; height: 10px; border-radius: 50%; background: var(--swatch); }
+  #match.sync-section { scroll-margin-top: var(--picker-height, 65px); }
+  @media (prefers-reduced-motion: no-preference) {
+    #match .is-scroll-ready .sync-stage {
+      top: calc(var(--picker-height, 65px) + 24px);
+      height: calc(100svh - var(--picker-height, 65px) - 48px);
+    }
+  }
+  @media (max-width: 700px) {
+    .green-picker { padding-inline: 6vw; }
+    .green-picker legend { float: none; padding: 0 0 8px; }
+    .green-picker label { padding-inline: 9px; }
+  }
+</style>
+</head>
+<body>
+<form class="green-picker">
+  <fieldset>
+    <legend>第三页绿色预览</legend>
+  </fieldset>
+</form>
+<main>
+<section id="match" class="sync-section" aria-labelledby="sync-title">
+ <div class="sync-heading"><h2 id="sync-title"><span class="sync-title-word">In Sync</span> <small>再靠近一点</small></h2><p>INFJ × ISFP<br>从各自的生活里走来，<br>我们慢慢学着，把另一个人放进往后的日子。</p></div>
+ <div class="sync-journey">
+  <div class="sync-stage">
+   <div class="sync-pair"><span>INFJ <small>我</small></span><span>ISFP <small>你</small></span></div>
+   <canvas class="sync-canvas" aria-hidden="true"></canvas>
+   <div class="sync-verses">
+    <p>起初，<br>想知道你喜欢什么。</p>
+    <p>后来，<br>想知道你今天过得怎么样。</p>
+    <p>再后来，很多关于明天的念头里，<br><em>都自然而然地有了你。</em></p>
+   </div>
+  </div>
+ </div>
+ <p class="sync-ending">这里收着我们靠近的轨迹。<br>也收着那些，因为有你，想再勇敢一点的瞬间。</p>
+</section>
+</main>
+<script src="sync.js"></script>
+<script>
+  const picker = document.querySelector('.green-picker');
+  const match = document.querySelector('#match');
+  const options = [
+    { id: 'original', label: '原版', color: '#20C997' },
+    { id: 'a', label: 'A 冰薄荷', color: '#82F0C2' },
+    { id: 'b', label: 'B 翡翠绿', color: '#38D783' },
+    { id: 'c', label: 'C 苔藓绿', color: '#9CB86D' },
+    { id: 'd', label: 'D 青柠绿', color: '#AEEC52' },
+  ];
+  const requested = new URLSearchParams(location.search).get('green');
+  const initial = options.find(option => option.id === requested) || options[0];
+  const fieldset = picker.querySelector('fieldset');
+
+  function preview(option) {
+    match.style.setProperty('--infj-green', option.color);
+    match.dispatchEvent(new Event('palettechange'));
+  }
+
+  for (const option of options) {
+    const label = document.createElement('label');
+    label.style.setProperty('--swatch', option.color);
+    label.title = option.color;
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'green';
+    input.value = option.id;
+    input.checked = option === initial;
+    input.addEventListener('change', () => {
+      preview(option);
+      const url = new URL(location.href);
+      url.searchParams.set('green', option.id);
+      history.replaceState(null, '', url);
+    });
+    const dot = document.createElement('i');
+    dot.setAttribute('aria-hidden', 'true');
+    label.append(input, dot, option.label);
+    fieldset.append(label);
+  }
+  preview(initial);
+  new ResizeObserver(() => {
+    document.documentElement.style.setProperty('--picker-height', picker.offsetHeight + 'px');
+  }).observe(picker);
+</script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+html:has(footer.finale) { overscroll-behavior-y: none; }
+footer.finale {
+  min-height: 200lvh;
+  isolation: isolate;
+  position: relative;
+  overflow: clip;
+  display: block;
+  padding: 0;
+  border: 0;
+  background: var(--electric-blue);
+  color: #f4f5ff;
+}
+footer.finale::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(to right, rgb(16 33 111 / 19%) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(16 33 111 / 19%) 1px, transparent 1px);
+  background-size: clamp(20px, 2.1vw, 30px) clamp(20px, 2.1vw, 30px);
+  background-position: center top;
+  mask-image: linear-gradient(transparent, #000 15%);
+}
+.finale-stage > .finale-lockup { display: block; width: 100%; margin: 0; text-align: center; }
+.finale-title > a, .finale-demo-title { display: contents; }
+.finale-title:focus-within { outline: 2px solid currentColor; outline-offset: 6px; }
+.finale-title {
+  position: relative;
+  display: flex;
+  justify-content: center;
+  gap: .115em;
+  margin: 0;
+  width: 100%;
+  font: 700 clamp(65px, 24.3vw, 410px)/.83 "NeuroX Bold Rounded", Impact, sans-serif;
+  letter-spacing: .005em;
+  user-select: none;
+}
+.finale-word { display: flex; }
+.finale-letter { position: relative; z-index: 1; display: inline-block; }
+.finale-signoff { font-family: Rany, sans-serif; margin: clamp(20px, 4vw, 41px) 0 0; color: #eef2ff; font-size: 14px; letter-spacing: .14em; }
+.finale-flight {
+  position: fixed;
+  pointer-events: none;
+  display: block;
+  z-index: 30;
+  margin: 0;
+  color: #f8faff;
+}
+.finale-flight-layer { position: absolute; inset: 0 auto auto 0; }
+@media (max-width: 500px) {
+  .finale-stage { padding-inline: 16px; }
+  .finale-signoff { font-size: 12px; }
+}
+
+.finale-slot { position: relative; display: inline-block; }
+.finale-entry-trail {
+  position: absolute;
+  inset: 0 auto auto 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.finale-stage {
+  position: sticky;
+  top: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-content: normal;
+  margin: 0;
+  place-items: center;
+  min-height: 100svh;
+  padding: 80px 24px 110px;
+}
+@media (max-width: 500px) {
+  .finale-stage { padding-inline: 16px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  footer.finale { min-height: 100svh; }
+}
+
+.finale-slot.is-recovering .finale-entry-trail { visibility: hidden; }

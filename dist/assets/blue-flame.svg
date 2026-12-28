@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000">
+ <defs>
+  <filter id="soft" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur stdDeviation="42"/></filter>
+  <filter id="haze" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="75"/></filter>
+  <linearGradient id="blue" x1="0" y1="1" x2=".5" y2="0"><stop stop-color="#467bff"/><stop offset=".5" stop-color="#008eff"/><stop offset="1" stop-color="#164dde" stop-opacity="0"/></linearGradient>
+ </defs>
+ <g filter="url(#haze)" fill="#164edb" opacity=".7"><path d="M-200 1100 Q-20 520 350 410 Q570 310 580 90 Q740 530 500 780 Q1050 450 1290 150 Q1490 570 1770 330 L1800 1200Z"/></g>
+ <g filter="url(#soft)" fill="url(#blue)">
+  <path d="M-180 1050 C-90 740 110 770 200 610 C280 470 390 450 400 250 C535 520 330 680 400 780 C480 910 660 540 760 470 C830 410 870 330 850 220 C1060 560 730 800 910 860 C1050 900 1210 560 1390 490 C1510 440 1620 360 1630 200 L1780 1150Z"/>
+ </g>
+ <g filter="url(#soft)" fill="none" stroke-linecap="round">
+  <path d="M130 1120 C70 850 430 880 480 650" stroke="#40b9ff" stroke-width="95" opacity=".55"/>
+  <path d="M470 1120 C360 890 790 970 880 660" stroke="#98c5ff" stroke-width="78" opacity=".6"/>
+  <path d="M960 1120 C940 900 1260 880 1390 650" stroke="#47b7ff" stroke-width="115" opacity=".55"/>
+  <path d="M1040 750 Q1180 680 1260 550" stroke="#c485bb" stroke-width="38" opacity=".5"/>
+ </g>
+</svg>

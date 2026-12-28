@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>回信文字动效预览 · BETWEEN US</title>
+ <link rel="stylesheet" href="style.css">
+ <link rel="stylesheet" href="hero.css?v=reply-text-roll">
+ <style>
+  .motion-preview { width: min(100% - 36px, 1056px); margin: 0 auto; padding: clamp(44px, 9vh, 88px) 0; }
+  .motion-preview h1 { margin: 0; font-size: clamp(32px, 5vw, 50px); font-weight: 700; line-height: 1.2; letter-spacing: 0; }
+  .motion-instructions { margin: 12px 0 32px; color: #e3ebff; }
+  .motion-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .motion-option { padding: 22px 20px; border: 1px solid rgb(219 231 255 / 42%); }
+  .motion-option h2 { font-size: 20px; font-weight: 700; line-height: 1.4; letter-spacing: 0; }
+  .motion-option p { margin: 6px 0 18px; min-height: 3em; color: #e3ebff; font-size: 14px; line-height: 1.6; }
+  .motion-sample { margin: 0; padding: 16px; min-height: 64px; background: #f7f4eb; color: #526481; font-size: 14px; }
+  .motion-option .reply-actions { justify-content: center; gap: 8px 20px; margin-top: 12px; }
+  .motion-control { min-width: 44px; transition: transform 160ms var(--ease-out), color 120ms ease; }
+  .motion-control:active { transform: scale(.97); }
+  .motion-control:focus-visible { outline: 1px solid white; outline-offset: 3px; }
+  .motion-control:focus-visible, .motion-control:active { color: #fff; }
+  .motion-label { position: relative; display: inline-grid; vertical-align: middle; line-height: 1.4; }
+  .motion-label > span { grid-area: 1 / 1; }
+
+  .motion-ink .motion-label::after {
+   content: "";
+   position: absolute;
+   inset: auto 0 -4px;
+   height: 1px;
+   background: #c4d8ff;
+   opacity: 0;
+   transform: scaleX(.12);
+   transform-origin: left;
+   transition: transform 180ms var(--ease-out), opacity 120ms ease;
+  }
+  .motion-ink .motion-control:is(:active, :focus-visible) .motion-label::after { opacity: 1; transform: scaleX(1); }
+
+  .motion-confirm .motion-label > span { transition: transform 160ms var(--ease-out), opacity 150ms ease; }
+  .motion-confirm .motion-result { opacity: 0; transform: translateY(3px); color: #c4d8ff; }
+  .motion-confirm .confirmed .motion-label > :first-child { opacity: 0; transform: translateY(-3px); }
+  .motion-confirm .confirmed .motion-result { opacity: 1; transform: none; }
+
+  @media (hover: hover) and (pointer: fine) {
+   .motion-ink .motion-control:hover .motion-label::after { opacity: 1; transform: scaleX(1); }
+  }
+  .motion-control:focus-visible .motion-label > span,
+  .motion-control:focus-visible .motion-label::after { transition-duration: 0ms; }
+  @media (prefers-reduced-motion: reduce) {
+   .motion-preview .motion-control,
+   .motion-preview .motion-control .motion-label > span,
+   .motion-preview .motion-control .motion-label::after { transform: none; transition: none; }
+  }
+  .motion-status { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  @media (max-width: 790px) {
+   .motion-options { grid-template-columns: 1fr; }
+   .motion-option p { min-height: 0; }
+  }
+ </style>
+</head>
+<body>
+ <main class="motion-preview">
+  <h1>回信文字动效</h1>
+  <p class="motion-instructions">把鼠标移到文字上，或直接点按试试看。</p>
+  <div class="motion-options">
+   <article class="motion-option motion-ink">
+    <h2>A · 墨线划过</h2>
+    <p>光标移到文字上，字底划出一条细线。</p>
+    <div class="motion-sample">小傻子，想说啥就说啥吧..想骂我也行~</div>
+    <div class="reply-actions">
+     <button class="reply-text-button motion-control" type="button"><span class="motion-label">保存回信</span></button>
+     <button class="reply-text-button motion-control" type="button"><span class="motion-label">取消</span></button>
+    </div>
+   </article>
+   <article class="motion-option">
+    <h2>B · 字幕翻页</h2>
+    <p>文字往上滑，下一层浅蓝字从底下补上。</p>
+    <div class="motion-sample">小傻子，想说啥就说啥吧..想骂我也行~</div>
+    <div class="reply-actions">
+     <button class="reply-text-button motion-control" type="button"><span class="reply-text-roll"><span>保存回信</span><span aria-hidden="true">保存回信</span></span></button>
+     <button class="reply-text-button motion-control" type="button"><span class="reply-text-roll"><span>取消</span><span aria-hidden="true">取消</span></span></button>
+    </div>
+   </article>
+   <article class="motion-option motion-confirm">
+    <h2>C · 点按回执</h2>
+    <p>点下去，文字短暂换成「已保存」或「已取消」。</p>
+    <div class="motion-sample">小傻子，想说啥就说啥吧..想骂我也行~</div>
+    <div class="reply-actions">
+     <button class="reply-text-button motion-control" type="button"><span class="motion-label"><span>保存回信</span><span class="motion-result" aria-hidden="true">已保存</span></span></button>
+     <button class="reply-text-button motion-control" type="button"><span class="motion-label"><span>取消</span><span class="motion-result" aria-hidden="true">已取消</span></span></button>
+    </div>
+   </article>
+  </div>
+  <p class="motion-status" role="status"></p>
+ </main>
+ <script>
+  const confirmation = document.querySelector('.motion-confirm');
+  const status = document.querySelector('.motion-status');
+  let resetTimer;
+  confirmation.addEventListener('click', event => {
+   const button = event.target.closest('button');
+   if (!button) return;
+   clearTimeout(resetTimer);
+   confirmation.querySelector('.confirmed')?.classList.remove('confirmed');
+   button.classList.add('confirmed');
+   status.textContent = button.querySelector('.motion-result').textContent;
+   resetTimer = setTimeout(() => {
+    button.classList.remove('confirmed');
+    status.textContent = '';
+   }, 1400);
+  });
+ </script>
+</body>
+</html>

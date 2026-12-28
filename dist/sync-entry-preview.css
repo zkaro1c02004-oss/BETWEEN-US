@@ -1,0 +1,64 @@
+html { overflow-x: clip; }
+.entry-picker {
+ position: fixed;
+ inset: auto 18px 18px;
+ z-index: 20;
+ display: flex;
+ justify-content: flex-end;
+ pointer-events: none;
+}
+.entry-picker fieldset {
+ display: flex;
+ flex-wrap: wrap;
+ align-items: center;
+ justify-content: center;
+ gap: 6px;
+ margin: 0;
+ padding: 7px;
+ min-inline-size: 0;
+ border: 1px solid #ffffff26;
+ border-radius: 16px;
+ background: #111214f7;
+ color: #f5f7ff;
+ font-size: 13px;
+ pointer-events: auto;
+}
+.entry-picker label { position: relative; cursor: pointer; }
+.entry-picker input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.entry-picker label, .entry-picker button {
+ padding: 8px 11px;
+ border: 1px solid transparent;
+ border-radius: 9px;
+ white-space: nowrap;
+}
+.entry-picker label:has(:checked) { background: #232a27; border-color: #7be4ae6b; }
+.entry-picker label:has(:focus-visible), .entry-picker button:focus-visible { outline: 2px solid #fff; }
+.entry-picker button { background: transparent; border-color: #ffffff2e; color: inherit; cursor: pointer; }
+.entry-picker button:hover { background: #ffffff12; }
+#match .sync-heading { position: relative; isolation: isolate; }
+.entry-light {
+ position: absolute;
+ inset: -56% -4vw -55%;
+ z-index: -1;
+ background: radial-gradient(ellipse at 23% 53%, #a2edb024, #50c88c0e 28%, transparent 64%);
+ opacity: 0;
+ pointer-events: none;
+}
+.entry-rail {
+ position: absolute;
+ inset: auto 0 -22px;
+ height: 1px;
+ background: linear-gradient(90deg, #38d783a3, #ffcc0066 75%, transparent);
+ transform-origin: left;
+ opacity: 0;
+ pointer-events: none;
+}
+@media (max-width: 700px) {
+ .entry-picker { inset: auto 8px 10px; justify-content: center; }
+ .entry-picker fieldset { gap: 4px; }
+ .entry-picker label, .entry-picker button { padding-inline: 8px; }
+ .entry-light { inset: -30% -6vw -25%; }
+}
+@media (prefers-reduced-motion: reduce) {
+ .entry-picker button { display: none; }
+}

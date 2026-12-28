@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>In Sync · 四种靠近的方式</title><link rel="stylesheet" href="sync-compare.css"></head>
+<body>
+ <header><a href="./#match">BETWEEN US 返回网站</a><span>IN SYNC · 交互对比</span></header>
+ <nav aria-label="选择方案">
+  <button data-mode="a" aria-pressed="true">A 双向声场</button>
+  <button data-mode="b" aria-pressed="false">B 音叉共鸣</button>
+  <button data-mode="c" aria-pressed="false">C 双星粒子</button>
+  <button data-mode="d" aria-pressed="false">D 两枚唱片</button>
+ </nav>
+ <main>
+  <div class="copy"><p class="pair">INFJ × ISFP</p><h1>Our Melody</h1><p class="subtitle">我们的旋律</p><div class="verse"><p id="story"></p></div><p id="hint"></p></div>
+  <div class="device"><canvas aria-label="表现两个人逐渐靠近的交互动画"></canvas></div>
+ </main>
+ <footer><div class="controls"><button id="replay">重新播放</button><button id="pause">暂停</button><button id="sound" hidden aria-pressed="false">开启声音</button></div><label>靠近程度 <input id="progress" type="range" min="0" max="1000" value="0"></label></footer>
+ <script src="closeness.js?v=label-copy"></script><script src="sync-compare.js?v=label-copy"></script>
+</body></html>

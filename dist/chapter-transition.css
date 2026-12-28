@@ -1,0 +1,33 @@
+.chapter-transition-frame {
+ position: fixed;
+ inset: 0;
+ z-index: 28;
+ width: 100%;
+ height: 100%;
+ border: 0;
+ visibility: hidden;
+}
+.chapter-transition-frame.chapter-transition-open { visibility: visible; }
+.chapter-transition-flight {
+ position: fixed;
+ z-index: 30;
+ transform-origin: top left;
+ pointer-events: none;
+}
+#months .chapter-transition-hidden-title { visibility: hidden; }
+.chapter-heading h1:focus { outline: none; }
+
+@view-transition { navigation: auto; }
+
+::view-transition-group(root) { animation-duration: 330ms; }
+::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-old(root) {
+ z-index: 1;
+ mix-blend-mode: normal;
+ animation: chapter-return-fade 330ms cubic-bezier(.23, 1, .32, 1) both;
+}
+@keyframes chapter-return-fade { to { opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+ ::view-transition-group(root), ::view-transition-old(root) { animation: none; }
+}

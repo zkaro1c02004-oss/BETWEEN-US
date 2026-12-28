@@ -1,0 +1,94 @@
+.late-summer-chapter .chapter-heading h1 {
+ font-size: clamp(30px, 7.8vw, 112px);
+ white-space: normal;
+ text-wrap: balance;
+}
+
+.late-summer-album {
+ --photo-gap: clamp(8px, 1.5vw, 20px);
+ display: grid;
+ gap: clamp(56px, 9vw, 134px);
+ padding-block: 12px clamp(64px, 9vw, 134px);
+}
+.late-summer-album--spaced { row-gap: clamp(128px, 20vw, 280px); }
+
+.late-summer-group { min-width: 0; }
+.late-summer-photos {
+ display: grid;
+ grid-template-columns: repeat(2, minmax(0, 1fr));
+ align-items: start;
+ gap: var(--photo-gap);
+}
+
+.late-summer-photos img { height: auto; border-radius: 2px; }
+.late-summer-group figcaption { max-width: 31em; margin-block-start: 16px; text-wrap: pretty; }
+.late-summer-group--flowers { width: min(100%, 730px); justify-self: center; }
+
+/* A keeps groups wide and shifts their alignment across the page. */
+.late-summer-album[data-album-layout="editorial"] .late-summer-group--dinner {
+ width: min(100%, 1020px);
+ justify-self: end;
+}
+.late-summer-album[data-album-layout="editorial"] .late-summer-group--dinner .late-summer-photos,
+.late-summer-album[data-album-layout="editorial"] .late-summer-group--after-dark .late-summer-photos {
+ grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.late-summer-album[data-album-layout="editorial"] .late-summer-group--after-dark { width: min(100%, 920px); }
+.late-summer-album[data-album-layout="editorial"] .late-summer-group--dusk { width: min(100%, 780px); justify-self: end; }
+
+@media (min-width: 760px) {
+ .late-summer-album[data-album-layout="editorial"] .late-summer-group--together .late-summer-photos {
+  grid-template-columns: 1fr 1.3fr 1.15fr .9fr;
+  align-items: center;
+ }
+ .late-summer-album[data-album-layout="editorial"] .late-summer-group--after-dark .late-summer-photos {
+  grid-template-columns: 1fr 1.28fr .9fr;
+  align-items: end;
+ }
+}
+@media (max-width: 480px) {
+ .late-summer-album[data-album-layout="editorial"] .late-summer-group--dinner .late-summer-photos {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+ }
+}
+
+/* B puts the opening and closing portraits of the dinner sequence on their own rows. */
+.late-summer-album[data-album-layout="story"] .late-summer-group {
+ width: min(100%, 700px);
+ justify-self: center;
+}
+.late-summer-album[data-album-layout="story"] .late-summer-group--dinner img:first-child,
+.late-summer-album[data-album-layout="story"] .late-summer-group--dinner img:last-child,
+.late-summer-album[data-album-layout="story"] .late-summer-group--after-dark img:first-child {
+ grid-column: 1 / -1;
+ width: min(100%, 470px);
+ justify-self: center;
+}
+.late-summer-album[data-album-layout="story"] figcaption { margin-inline: auto; text-align: center; }
+
+/* C aligns each entry with its own text column on wide screens. */
+.late-summer-album[data-album-layout="album"] { gap: clamp(32px, 5vw, 66px); }
+.late-summer-album[data-album-layout="album"] .late-summer-group {
+ width: 100%;
+ padding-block-start: clamp(14px, 2.5vw, 30px);
+ border-block-start: 1px solid #b7c5dc;
+}
+@media (min-width: 800px) {
+ .late-summer-album[data-album-layout="album"] .late-summer-group {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(26px, 5vw, 68px);
+ }
+ .late-summer-album[data-album-layout="album"] .late-summer-group figcaption { margin: 0; }
+ .late-summer-album[data-album-layout="album"] .late-summer-group--together .late-summer-photos {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+ }
+ .late-summer-album[data-album-layout="album"] .late-summer-group--dinner .late-summer-photos,
+ .late-summer-album[data-album-layout="album"] .late-summer-group--after-dark .late-summer-photos {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+ }
+ .late-summer-album[data-album-layout="album"] .late-summer-group--dusk .late-summer-photos,
+ .late-summer-album[data-album-layout="album"] .late-summer-group--flowers .late-summer-photos { max-width: 530px; }
+}
+

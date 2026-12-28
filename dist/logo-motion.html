@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BETWEEN US · 标志动效对比</title>
+<style>
+@font-face{font-family:NeuroX;src:url(assets/neurox-bold-rounded.woff2) format("woff2");font-weight:700;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;background:#f0f4fa;color:#17345c;font:16px/1.5 system-ui,"Microsoft YaHei",sans-serif}
+main{max-width:1140px;margin:auto;padding:48px 24px}
+a{color:#1764a8}
+h1{margin:20px 0 4px;font-size:clamp(28px,5vw,46px)}
+p{margin:0 0 26px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+button{display:grid;grid-template-rows:140px auto;overflow:hidden;width:100%;border:1px solid #d4dfec;border-radius:14px;padding:0;background:#fff;color:inherit;text-align:left;font:inherit;cursor:pointer;touch-action:manipulation}
+button:focus-visible{outline:3px solid #1764a8;outline-offset:3px}
+.stage{display:grid;place-items:center;background:linear-gradient(165deg,#fff 60%,#edf5ff)}
+.logo{position:relative;display:inline-block;font:700 64px/1 NeuroX,sans-serif;letter-spacing:.005em;word-spacing:.02em;white-space:nowrap;transform-origin:left center}
+.logo > span{display:inline-block}
+.caption{padding:14px 16px;border-top:1px solid #e7edf5}
+.caption strong,.caption small{display:block}
+.caption small{margin-top:4px;color:#425b77}
+[data-effect="shine"] .logo::after{
+ content:"BETWEEN US";position:absolute;inset:0;color:transparent;background:linear-gradient(90deg,transparent,#2886d1,transparent);background-clip:text;clip-path:inset(0 100% 0 0)
+}
+[data-effect="line"] .logo::after{content:"";position:absolute;inset:auto 0 0;height:2px;background:#1764a8;transform:scaleX(0);transform-origin:left}
+.play[data-effect="shine"] .logo::after{animation:shine 400ms ease-in-out}
+.play[data-effect="spacing"] .logo{animation:spacing 380ms ease-in-out}
+.play[data-effect="wave"] .letter{animation:wave 240ms ease-in-out both;animation-delay:calc(var(--i)*32ms)}
+.play[data-effect="closer"] .left{animation:closer-left 380ms ease-in-out}
+.play[data-effect="closer"] .right{animation:closer-right 380ms ease-in-out}
+.play[data-effect="offset"] .logo{animation:offset 400ms ease-in-out}
+.play[data-effect="line"] .logo::after{animation:line 420ms ease-in-out}
+@keyframes shine{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 100%)}}
+@keyframes spacing{50%{letter-spacing:.045em}}
+@keyframes wave{50%{transform:translateY(-2px)}}
+@keyframes closer-left{50%{transform:translateX(3px)}}
+@keyframes closer-right{50%{transform:translateX(-3px)}}
+@keyframes offset{0%,100%{text-shadow:0 0 transparent}50%{text-shadow:2px 2px #1764a8}}
+@keyframes line{45%,60%{transform:scaleX(1)}}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:500px){main{padding:28px 16px}.grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.play[data-effect] .logo,.play[data-effect] .logo::after,.play[data-effect] .logo span{animation:none}.play .logo{color:#1764a8}}
+</style>
+</head>
+<body>
+<main>
+<a href="./">← 返回首页</a>
+<h1>标志动效对比</h1>
+<p>悬停试播，点击或轻触可重播。</p>
+<div class="grid" id="previews"></div>
+</main>
+<script>
+const effects = [
+  ['shine', '蓝色扫光', '一道海蓝色从左往右扫过字面。'],
+  ['spacing', '字距微张', '字母向右轻轻展开，再收回。'],
+  ['wave', '逐字起伏', '字母依次抬起 2px，再落回。'],
+  ['closer', '双词靠拢', '两个词各向中间靠一点，再回到原位。'],
+  ['offset', '蓝色错位', '右下方短暂露出一层海蓝字影。'],
+  ['line', '细线划过', '细蓝线从左向右拉出，再收回。']
+];
+const previews = document.querySelector('#previews');
+for (const [effect, name, description] of effects) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.dataset.effect = effect;
+  let logo = 'BETWEEN US';
+  if (effect === 'closer') logo = '<span class="left">BETWEEN</span> <span class="right">US</span>';
+  if (effect === 'wave') {
+    logo = Array.from(logo, (letter, index) => letter === ' ' ? ' ' :
+      '<span class="letter" style="--i:' + index + '">' + letter + '</span>').join('');
+  }
+  button.innerHTML = '<span class="stage" aria-hidden="true"><span class="logo">' + logo +
+    '</span></span><span class="caption"><strong>' + name + '</strong><small>' +
+    description + '</small></span>';
+  let reset;
+  function play() {
+    clearTimeout(reset);
+    button.classList.remove('play');
+    void button.offsetWidth;
+    button.classList.add('play');
+    reset = setTimeout(() => button.classList.remove('play'), 550);
+  }
+  button.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') play(); });
+  button.addEventListener('click', play);
+  previews.append(button);
+}
+</script>
+</body>
+</html>

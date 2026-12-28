@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>AND YOU 浮雕对照 · BETWEEN US</title>
+ <link rel="stylesheet" href="style.css">
+ <link rel="stylesheet" href="hero.css?v=reply-emboss-gloss">
+ <style>
+  .emboss-preview { width: min(100% - 32px, 1260px); margin: 0 auto; padding-block: clamp(24px, 4vw, 52px); }
+  .emboss-toolbar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; }
+  .emboss-toolbar h1 { margin: 0; font-size: clamp(22px, 3.5vw, 32px); line-height: 1.25; letter-spacing: 0; }
+  .emboss-controls { display: flex; flex-wrap: wrap; gap: 6px; }
+  .emboss-controls button {
+   min-height: 44px;
+   padding: 7px 12px;
+   border: 1px solid rgb(226 235 255 / 58%);
+   border-radius: 3px;
+   color: white;
+   background: transparent;
+   font-size: .875rem;
+  }
+  .emboss-controls button[aria-pressed="true"] { background: #f7f4eb; border-color: #f7f4eb; color: #142956; }
+  .emboss-controls button:focus-visible { outline: 2px solid white; outline-offset: 2px; }
+  .emboss-comparison { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin-top: 26px; }
+  .emboss-panel h2 { margin-bottom: 6px; font-size: 18px; font-weight: 700; letter-spacing: 0; }
+  .emboss-note { min-height: 2.8em; margin: 0 0 10px; color: #e2ebff; font-size: .875rem; line-height: 1.55; }
+  .emboss-stage {
+   position: relative;
+   isolation: isolate;
+   container-type: inline-size;
+   display: grid;
+   align-content: center;
+   min-height: clamp(320px, 62vh, 560px);
+   padding: 28px clamp(16px, 4vw, 38px);
+   border: 1px solid rgb(226 235 255 / 36%);
+   background-color: var(--electric-blue);
+   text-align: center;
+  }
+  .emboss-stage .reply-heading { margin-bottom: clamp(24px, 7cqi, 48px); }
+  .emboss-stage .reply-title-word { font-size: clamp(78px, 19cqi, 134px); }
+  .emboss-stage .reply-embossing > span { font-size: clamp(170px, 79cqi, 800px); }
+  .emboss-stage .reply-message { text-align: left; }
+  .emboss-stage .reply-empty { padding: 16px clamp(14px, 5cqi, 28px); }
+
+  [data-relief="inset"] .reply-embossing > span {
+   background-image: linear-gradient(150deg, rgb(11 30 106 / 26%), transparent 74%);
+   filter: drop-shadow(-1px -1px 1px rgb(11 26 106 / 47%))
+    drop-shadow(1px 2px 0 rgb(186 210 255 / 30%));
+  }
+  [data-relief="inset"] .reply-embossing > span::before {
+   background-image: linear-gradient(135deg, rgb(14 29 105 / 34%), transparent 56%);
+  }
+  [data-relief="inset"] .reply-embossing > span::after {
+   background-image: linear-gradient(315deg, rgb(179 204 255 / 14%), transparent 54%);
+  }
+
+  [data-relief="bevel"] .reply-embossing > span {
+   background-image: linear-gradient(133deg, rgb(151 184 254 / 12%), transparent 52%, rgb(14 35 120 / 17%));
+   filter: drop-shadow(-1px -1px 0 rgb(201 221 255 / 36%))
+    drop-shadow(1px 2px 0 rgb(18 37 128 / 60%))
+    drop-shadow(2px 2px 0 rgb(20 37 124 / 36%))
+    drop-shadow(3px 5px 6px rgb(12 20 96 / 24%));
+  }
+  [data-relief="bevel"] .reply-embossing > span::before {
+   background-image: linear-gradient(140deg, transparent 14%, rgb(187 210 255 / 25%) 34%, transparent 58%);
+  }
+
+  [data-relief="engraved"] .reply-embossing > span {
+   background-color: transparent;
+   filter: none;
+   -webkit-text-stroke: 1px rgb(21 39 133 / 38%);
+  }
+  [data-relief="engraved"] .reply-embossing > span::before,
+  [data-relief="engraved"] .reply-embossing > span::after { background-image: none; }
+  [data-relief="engraved"] .reply-embossing > span::before {
+   -webkit-text-stroke: 1px rgb(192 213 255 / 50%);
+   transform: translate(-1.3px, -1.3px);
+  }
+  [data-relief="engraved"] .reply-embossing > span::after {
+   -webkit-text-stroke: 1px rgb(10 25 105 / 39%);
+   transform: translate(1.3px, 1.3px);
+  }
+
+  [data-relief="gloss"] .reply-embossing > span {
+   background-image: linear-gradient(145deg, rgb(128 164 251 / 9%), transparent 48%, rgb(19 44 145 / 16%));
+  }
+
+  [data-relief="stepped"] .reply-embossing > span {
+   filter: drop-shadow(-1px -1px 0 rgb(194 217 255 / 22%))
+    drop-shadow(4px 5px 0 #2b50ce)
+    drop-shadow(3px 4px 0 #2445b6)
+    drop-shadow(3px 4px 5px rgb(14 34 114 / 20%));
+  }
+  [data-relief="stepped"] .reply-embossing > span::before {
+   background-image: linear-gradient(140deg, rgb(170 200 255 / 16%), transparent 64%);
+  }
+
+  [data-relief="paper"] .reply-embossing > span {
+   background-image: repeating-linear-gradient(122deg, rgb(16 37 120 / 22%) 0 1px,
+    transparent 1px 4px, rgb(184 212 255 / 18%) 4px 5px, transparent 5px 8px);
+   filter: drop-shadow(-1px -1px 0 rgb(177 204 255 / 20%))
+    drop-shadow(1px 2px 0 rgb(12 31 114 / 32%));
+  }
+  [data-relief="paper"] .reply-embossing > span::before {
+   background-image: linear-gradient(105deg, rgb(171 202 255 / 16%), transparent 54%);
+  }
+
+  .emboss-preview.is-paused .reply-embossing > span::before,
+  .emboss-preview.is-paused .reply-embossing > span::after { animation-play-state: paused; }
+  @media (max-width: 720px) {
+   .emboss-comparison { grid-template-columns: 1fr; gap: 24px; }
+   .emboss-note { min-height: 0; }
+  }
+ </style>
+</head>
+<body>
+ <main class="emboss-preview">
+  <div class="emboss-toolbar">
+   <h1>AND YOU · 同色浮雕</h1>
+   <div class="emboss-controls" role="group" aria-label="对照样式">
+    <button type="button" data-variant="inset" aria-pressed="true">B · 凹印</button>
+    <button type="button" data-variant="bevel" aria-pressed="false">C · 斜面厚浮雕</button>
+    <button type="button" data-variant="engraved" aria-pressed="false">D · 双线刻纹</button>
+    <button type="button" data-variant="gloss" aria-pressed="false">E · 镜面游光</button>
+    <button type="button" data-variant="stepped" aria-pressed="false">F · 双层错台</button>
+    <button type="button" data-variant="paper" aria-pressed="false">G · 细纹压字</button>
+    <button type="button" id="pause-relief">暂停光影</button>
+   </div>
+  </div>
+  <div class="emboss-comparison">
+   <article class="emboss-panel">
+    <h2>A · 基础微凸版</h2>
+    <p class="emboss-note">字从蓝底上浅浅凸起，亮边和暗边交替呼吸。</p>
+    <div class="emboss-stage">
+     <div class="reply-embossing" aria-hidden="true"><span data-imprint="AND YOU">AND YOU</span></div>
+     <div class="reply-heading">
+      <div><span class="reply-title-word" lang="en">AND YOU</span></div>
+      <p class="reply-subtitle">现在，换你说了。</p>
+     </div>
+     <div class="reply-message">
+      <div class="reply-reading-header"><p class="reply-label" lang="en">Your Reply</p></div>
+      <p class="reply-empty">想说的话，从这里写起。</p>
+     </div>
+    </div>
+   </article>
+   <article class="emboss-panel">
+    <h2 id="variant-title">B · 凹印</h2>
+    <p id="variant-note" class="emboss-note" role="status">上缘偏暗、下缘见光，看起来像字压进纸面。</p>
+    <div id="variant-stage" class="emboss-stage" data-relief="inset">
+     <div class="reply-embossing" aria-hidden="true"><span data-imprint="AND YOU">AND YOU</span></div>
+     <div class="reply-heading">
+      <div><span class="reply-title-word" lang="en">AND YOU</span></div>
+      <p class="reply-subtitle">现在，换你说了。</p>
+     </div>
+     <div class="reply-message">
+      <div class="reply-reading-header"><p class="reply-label" lang="en">Your Reply</p></div>
+      <p class="reply-empty">想说的话，从这里写起。</p>
+     </div>
+    </div>
+   </article>
+  </div>
+ </main>
+ <script>
+  const variants = {
+   inset: '上缘偏暗、下缘见光，看起来像字压进纸面。',
+   bevel: '加厚侧边，用斜向的亮面带出刻块的体积。',
+   engraved: '浅蓝与深蓝的两条细线贴着字边，字面融入蓝底。',
+   gloss: '一条窄窄的冷光沿着蓝色字面来回滑动。',
+   stepped: '两层深浅蓝在右下方错开，像叠起的两片字坯。',
+   paper: '字面带斜向的细纹，光线改变时，纹路会轻微显出来。',
+  };
+  const preview = document.querySelector('.emboss-preview');
+  const stage = document.querySelector('#variant-stage');
+  const imprint = stage.querySelector('.reply-embossing');
+  const title = document.querySelector('#variant-title');
+  const note = document.querySelector('#variant-note');
+  const toggle = document.querySelector('#pause-relief');
+  const buttons = document.querySelectorAll('[data-variant]');
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+
+  function showVariant(button) {
+   const variant = button.dataset.variant;
+   stage.dataset.relief = variant;
+   imprint.classList.toggle('reply-embossing--gloss', variant === 'gloss');
+   title.textContent = button.textContent;
+   note.textContent = variants[variant];
+   for (const choice of buttons) choice.setAttribute('aria-pressed', String(choice === button));
+  }
+
+  for (const button of buttons) {
+   button.addEventListener('click', () => showVariant(button));
+  }
+  const requested = new URLSearchParams(location.search).get('variant');
+  for (const button of buttons) {
+   if (button.dataset.variant === requested) showVariant(button);
+  }
+
+  toggle.addEventListener('click', () => {
+   toggle.textContent = preview.classList.toggle('is-paused') ? '继续光影' : '暂停光影';
+  });
+  function syncMotionPreference() {
+   toggle.hidden = reducedMotion.matches;
+  }
+  reducedMotion.addEventListener('change', syncMotionPreference);
+  syncMotionPreference();
+ </script>
+</body>
+</html>

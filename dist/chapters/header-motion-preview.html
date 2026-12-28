@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="zh-CN" data-effect="passage">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width,initial-scale=1">
+ <title>章节导航动效 · BETWEEN US</title>
+ <link rel="stylesheet" href="../chapter.css?v=deep-sea-blue">
+ <link rel="stylesheet" href="../chapter-silk.css?v=1">
+ <script defer src="../chapter-silk.js?v=1"></script>
+ <link rel="stylesheet" href="../site-cursor.css?v=3">
+ <script defer src="../site-cursor.js?v=3"></script>
+ <style>
+  :root {
+   --nav-ink: #294668;
+   --nav-blue: #315be8;
+   --nav-ease: cubic-bezier(.23, 1, .32, 1);
+  }
+  .preview-panel {
+   position: sticky;
+   top: 0;
+   z-index: 2;
+   background: #f6f8fd;
+   border-bottom: 1px solid #d5dbe9;
+  }
+  .preview-controls {
+   display: flex;
+   align-items: center;
+   flex-wrap: wrap;
+   gap: 8px;
+   width: min(1280px, 90%);
+   margin-inline: auto;
+   padding-block: 10px;
+   font-size: 13px;
+  }
+  .preview-controls p { margin: 0 6px 0 0; }
+  .preview-controls button {
+   border: 1px solid #c9d3e3;
+   background: #fff;
+   border-radius: 5px;
+   padding: 7px 10px;
+   font: inherit;
+   color: inherit;
+   cursor: pointer;
+  }
+  .preview-controls button[aria-pressed="true"] { background: var(--nav-ink); color: white; border-color: var(--nav-ink); }
+  .preview-controls button:focus-visible, .demo-header a:focus-visible {
+   outline: 2px solid var(--nav-blue);
+   outline-offset: 4px;
+  }
+  .preview-controls .preview-trigger { margin-inline-start: auto; }
+  .demo-header { scroll-margin-top: 115px; }
+  .demo-header a { position: relative; isolation: isolate; }
+  .demo-header a:hover { text-decoration: none; }
+  .destination-card {
+   display: none;
+   position: absolute;
+   z-index: 1;
+   inset: calc(100% + 7px) auto auto 0;
+   width: min(208px, 40vw);
+   padding: 6px;
+   box-sizing: border-box;
+   background: white;
+   box-shadow: 0 12px 30px #213b641f;
+   opacity: 0;
+   pointer-events: none;
+   transform: translateY(-6px) scale(.97);
+   transform-origin: top left;
+  }
+  .demo-header a:last-child .destination-card { inset-inline: auto 0; transform-origin: top right; }
+  .destination-card img { width: 100%; display: block; aspect-ratio: 2.1; object-fit: cover; }
+  .destination-card small {
+   display: block;
+   padding: 6px 3px 2px;
+   font: 12px/1.4 Rany, "Microsoft YaHei", sans-serif;
+  }
+  [data-effect="destination"] .destination-card { display: block; }
+  [data-effect="light"] .nav-label {
+   color: transparent;
+   background: linear-gradient(105deg, var(--nav-ink) 43%, #618eff 48%, #3767ca 51%, var(--nav-ink) 57%) left center / 300% 100%;
+   background-clip: text;
+  }
+  .page-passage {
+   position: fixed;
+   z-index: 3;
+   inset: 0;
+   display: grid;
+   place-items: center;
+   pointer-events: none;
+   color: white;
+   background: linear-gradient(162deg, #254dd5, #315be8 55%, #668af1);
+   font: 700 clamp(60px, 13vw, 190px)/1 "NeuroX Bold Rounded", Rany, sans-serif;
+   transform: translateY(100%);
+  }
+  .page-passage[hidden] { display: none; }
+  .demo-header a:active { opacity: .73; }
+
+  @media (hover: hover) and (pointer: fine) {
+   [data-effect="destination"] a:hover .destination-card { opacity: 1; transform: none; }
+   [data-effect="light"] a:hover .nav-label { background-position: right center; }
+  }
+  [data-effect="destination"] a:focus-visible .destination-card,
+  [data-effect="destination"] .demo-on .destination-card { opacity: 1; transform: none; }
+  [data-effect="light"] .demo-on .nav-label { background-position: right center; }
+
+  @media (prefers-reduced-motion: no-preference) {
+   .destination-card { transition: transform 200ms var(--nav-ease), opacity 150ms ease; }
+   [data-effect="light"] .nav-label { transition: background-position 280ms ease; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+   [data-effect="light"] .demo-header a .nav-label { background: none; color: inherit; }
+   [data-effect="light"] .demo-header .demo-on .nav-label { color: var(--nav-blue); }
+  }
+  @media (max-width: 570px) {
+   .preview-controls p { flex-basis: 100%; }
+   .preview-controls .preview-trigger { margin-inline-start: 0; }
+   .demo-header { gap: 12px; }
+  }
+ </style>
+</head>
+<body>
+ <aside class="preview-panel" aria-label="导航效果预览">
+  <div class="preview-controls">
+   <p id="effect-hint">点导航或演示，看页面过渡</p>
+   <button type="button" data-effect="passage" aria-pressed="true">A 蓝页过场</button>
+   <button type="button" data-effect="destination" aria-pressed="false">B 目的地图片</button>
+   <button type="button" data-effect="light" aria-pressed="false">C 字面掠光</button>
+   <button type="button" class="preview-trigger" aria-pressed="false">演示动效</button>
+  </div>
+ </aside>
+ <header class="chapter-header demo-header">
+  <a href="../#chapters"><span class="chapter-back-arrow" aria-hidden="true"></span><span class="nav-label">ORBIT</span><span class="destination-card" aria-hidden="true"><img src="../assets/lake.jpg" alt=""><small>返回故事目录</small></span></a>
+  <a href="../"><span class="nav-label">BETWEEN US</span><span class="destination-card" aria-hidden="true"><img src="../assets/electric-blue-sky.webp" alt=""><small>回到首页</small></span></a>
+ </header>
+ <main>
+  <div class="chapter-heading">
+   <h1>The First Time We Met</h1>
+   <p>我们的第一次见面</p>
+  </div>
+  <article aria-label="我们的第一次见面的样板照片">
+   <figure class="chapter-cover">
+    <img src="../assets/sunset.jpg" alt="傍晚的日落" fetchpriority="high">
+    <figcaption>傍晚的光一点点暗下去。第一次见面的那一页，想从这样的光线写起。</figcaption>
+   </figure>
+   <figure class="chapter-second">
+    <img src="../assets/sky.jpg" alt="开阔的天空" loading="lazy">
+    <figcaption>散场以后抬头看天，好像还有一句话可以明天再说。</figcaption>
+   </figure>
+  </article>
+  <nav class="chapter-nav" aria-label="切换篇章"><a href="before-we-met.html"><small>← 上一章</small><span>Before We Met</span></a><a href="february-march.html"><small>下一章 →</small><span>February and March</span></a></nav>
+ </main>
+ <div class="page-passage" aria-hidden="true" hidden></div>
+ <script>
+  const header = document.querySelector('.demo-header');
+  const toggles = Array.from(document.querySelectorAll('button[data-effect]'));
+  const demo = document.querySelector('.preview-trigger');
+  const passage = document.querySelector('.page-passage');
+  const hint = document.querySelector('#effect-hint');
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const ease = getComputedStyle(document.documentElement).getPropertyValue('--nav-ease').trim();
+  let passageAnimation;
+  let demonstrationTimer;
+
+  function showDemo(active) {
+   header.classList.toggle('demo-on', active);
+   demo.setAttribute('aria-pressed', String(active));
+   if (active) header.scrollIntoView({ block: 'nearest' });
+  }
+
+  function playPassage(label, url) {
+   passageAnimation?.cancel();
+   passage.textContent = label;
+   passage.hidden = false;
+   const frames = reduceMotion.matches
+    ? [{ transform: 'none', opacity: 0 }, { transform: 'none', opacity: 1 }]
+    : [{ transform: 'translateY(100%)' }, { transform: 'translateY(0)' }];
+   const enter = passage.animate(frames, { duration: reduceMotion.matches ? 150 : 420, easing: ease, fill: 'both' });
+   passageAnimation = enter;
+   enter.onfinish = () => {
+    if (url) {
+     location.assign(url);
+     return;
+    }
+    passageAnimation = passage.animate(frames, { duration: 300, delay: 140, direction: 'reverse', easing: ease, fill: 'both' });
+    passageAnimation.onfinish = () => { passage.hidden = true; enter.cancel(); };
+   };
+  }
+
+  const hints = {
+   passage: '点导航或演示，看页面过渡',
+   destination: '把鼠标移到导航上，看目的地',
+   light: '把鼠标移到导航上，看字面反光'
+  };
+  toggles.forEach(button => {
+   button.addEventListener('click', () => {
+    clearTimeout(demonstrationTimer);
+    passageAnimation?.cancel();
+    passage.hidden = true;
+    showDemo(false);
+    document.documentElement.dataset.effect = button.dataset.effect;
+    hint.textContent = hints[button.dataset.effect];
+    toggles.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+   });
+  });
+  demo.addEventListener('click', () => {
+   if (document.documentElement.dataset.effect === 'passage') {
+    playPassage('ORBIT');
+    return;
+   }
+   clearTimeout(demonstrationTimer);
+   showDemo(true);
+   demonstrationTimer = setTimeout(() => showDemo(false), 1200);
+  });
+  header.addEventListener('click', event => {
+   const link = event.target.closest('a');
+   if (!link || document.documentElement.dataset.effect !== 'passage' || reduceMotion.matches ||
+       event.detail === 0 || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+   event.preventDefault();
+   playPassage(link.querySelector('.nav-label').textContent, link.href);
+  });
+  addEventListener('pageshow', () => {
+   passageAnimation?.cancel();
+   passage.hidden = true;
+  });
+ </script>
+</body>
+</html>

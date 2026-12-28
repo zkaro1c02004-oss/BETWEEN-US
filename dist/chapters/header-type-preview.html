@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>章节导航字体动效 · BETWEEN US</title>
+ <link rel="stylesheet" href="../chapter.css?v=deep-sea-blue">
+ <link rel="stylesheet" href="../chapter-silk.css?v=1">
+ <script defer src="../chapter-silk.js?v=1"></script>
+ <link rel="stylesheet" href="../site-cursor.css?v=3">
+ <script defer src="../site-cursor.js?v=3"></script>
+ <style>
+  .motion-controls {
+   position: sticky;
+   top: 0;
+   z-index: 2;
+   background: #f6f8fd;
+   border-bottom: 1px solid #d5dbe9;
+  }
+  .motion-controls-inner {
+   display: flex;
+   flex-wrap: wrap;
+   align-items: center;
+   gap: 8px;
+   width: min(1280px, 90%);
+   margin-inline: auto;
+   padding-block: 10px;
+   font-size: 13px;
+  }
+  .motion-controls p { margin: 0 6px 0 0; }
+  .motion-controls button {
+   border: 1px solid #c9d3e3;
+   border-radius: 5px;
+   padding: 7px 10px;
+   background: #fff;
+   color: inherit;
+   font: inherit;
+   cursor: pointer;
+  }
+  .motion-controls button[aria-pressed="true"] {
+   color: white;
+   background: #294668;
+   border-color: #294668;
+  }
+  .motion-controls .replay-type { margin-inline-start: auto; }
+  .type-header { scroll-margin-top: 110px; }
+  .type-header a { min-height: 44px; }
+  .type-header a:hover { text-decoration: none; }
+  .motion-controls button:focus-visible, .type-header a:focus-visible {
+   outline: 2px solid #315be8;
+   outline-offset: 4px;
+  }
+  .type-word, .type-letter { display: inline-block; transform-origin: center 82%; }
+  .type-word { white-space: pre; }
+  .type-header a.type-demo-static { color: #315be8; }
+  @media (max-width: 640px) {
+   .motion-controls p { flex-basis: 100%; }
+   .motion-controls .replay-type { margin-inline-start: 0; }
+  }
+ </style>
+</head>
+<body>
+ <aside class="motion-controls" aria-label="字体动效方案">
+  <div class="motion-controls-inner">
+   <p>把鼠标移到下方导航文字上</p>
+   <button type="button" data-motion="hop" aria-pressed="true">A 整词轻跳</button>
+   <button type="button" data-motion="wave" aria-pressed="false">B 逐字波动</button>
+   <button type="button" data-motion="spring" aria-pressed="false">C 字体回弹</button>
+   <button type="button" class="replay-type">播放动效</button>
+  </div>
+ </aside>
+ <header class="chapter-header type-header">
+  <a href="../#chapters"><span class="chapter-back-arrow" aria-hidden="true"></span><span class="type-word">ORBIT</span></a>
+  <a href="../"><span class="type-word">BETWEEN US</span></a>
+ </header>
+ <main>
+  <div class="chapter-heading">
+   <h1>The First Time We Met</h1>
+   <p>我们的第一次见面</p>
+  </div>
+  <article aria-label="我们的第一次见面的样板照片">
+   <figure class="chapter-cover">
+    <img src="../assets/sunset.jpg" alt="傍晚的日落" fetchpriority="high">
+    <figcaption>傍晚的光一点点暗下去。第一次见面的那一页，想从这样的光线写起。</figcaption>
+   </figure>
+   <figure class="chapter-second">
+    <img src="../assets/sky.jpg" alt="开阔的天空" loading="lazy">
+    <figcaption>散场以后抬头看天，好像还有一句话可以明天再说。</figcaption>
+   </figure>
+  </article>
+  <nav class="chapter-nav" aria-label="切换篇章"><a href="before-we-met.html"><small>← 上一章</small><span>Before We Met</span></a><a href="february-march.html"><small>下一章 →</small><span>February and March</span></a></nav>
+ </main>
+ <script>
+  const header = document.querySelector('.type-header');
+  const links = Array.from(header.querySelectorAll('a'));
+  const buttons = Array.from(document.querySelectorAll('[data-motion]'));
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const finePointer = matchMedia('(hover: hover) and (pointer: fine)');
+  const ease = 'cubic-bezier(.23, 1, .32, 1)';
+  const movement = {
+   hop: [{ transform: 'none', easing: ease }, { transform: 'translateY(-.14em)', offset: .42 }, { transform: 'none' }],
+   wave: [{ transform: 'none', easing: ease }, { transform: 'translateY(-.19em)', offset: .42 }, { transform: 'none' }],
+   spring: [
+    { transform: 'none', easing: ease },
+    { transform: 'scale(1.065, .86)', offset: .24, easing: ease },
+    { transform: 'translateY(-.045em) scale(.97, 1.10)', offset: .57 },
+    { transform: 'none' }
+   ]
+  };
+  const active = new Map();
+  let selected = 'hop';
+  let feedbackTimer;
+
+  function play(link) {
+   const label = link.querySelector('.type-word');
+   const current = active.get(link) ?? [];
+   if (current.some(animation => animation.playState === 'running')) return;
+   const targets = selected === 'wave' ? Array.from(label.children) : [label];
+   active.set(link, targets.map((target, index) => target.animate(movement[selected], {
+    duration: 300,
+    delay: index * 23,
+    easing: 'ease-in-out'
+   })));
+  }
+
+  links.forEach(link => {
+   const label = link.querySelector('.type-word');
+   const text = label.textContent;
+   link.setAttribute('aria-label', text);
+   label.setAttribute('aria-hidden', 'true');
+   label.replaceChildren(...Array.from(text, letter => {
+    if (letter === ' ') return document.createTextNode(letter);
+    const character = document.createElement('span');
+    character.className = 'type-letter';
+    character.textContent = letter;
+    return character;
+   }));
+   link.addEventListener('pointerenter', event => {
+    if (event.pointerType !== 'touch' && finePointer.matches && !reducedMotion.matches) play(link);
+   });
+  });
+
+  buttons.forEach(button => {
+   button.addEventListener('click', () => {
+    active.forEach(animations => animations.forEach(animation => animation.cancel()));
+    active.clear();
+    selected = button.dataset.motion;
+    buttons.forEach(option => option.setAttribute('aria-pressed', String(option === button)));
+   });
+  });
+
+  document.querySelector('.replay-type').addEventListener('click', () => {
+   header.scrollIntoView({ block: 'nearest' });
+   if (!reducedMotion.matches) {
+    links.forEach(play);
+    return;
+   }
+   links.forEach(link => link.classList.add('type-demo-static'));
+   clearTimeout(feedbackTimer);
+   feedbackTimer = setTimeout(() => links.forEach(link => link.classList.remove('type-demo-static')), 350);
+  });
+ </script>
+</body>
+</html>
