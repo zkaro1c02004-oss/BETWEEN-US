@@ -65,15 +65,6 @@
   if (celebration) {
    await showOpening(artworkReady);
    if (intro.hidden) return;
-   if (!preview) {
-    const reveal = intro.animate([{ opacity: 1 }, { opacity: 0 }], {
-     duration: 240, easing, fill: 'forwards',
-    });
-    animations.push(reveal);
-    await Promise.all([reveal.finished, enterText()]);
-    close();
-    return;
-   }
    await showPhrases();
   } else {
    await artworkReady;
@@ -169,7 +160,7 @@
    }
    update(start);
   })]);
-  if (intro.hidden || !preview) return;
+  if (intro.hidden) return;
   const exit = [number, canvas].map(element => element.animate(
    [{ opacity: 1 }, { opacity: 0, transform: 'scale(1.06)' }],
    { duration: 240, easing, fill: 'forwards' }
