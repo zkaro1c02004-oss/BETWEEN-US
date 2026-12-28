@@ -21,7 +21,6 @@
  const hero = document.querySelector('#home');
  const intro = document.querySelector('.home-intro');
  const scene = intro.querySelector('.home-intro-scene');
- const skip = intro.querySelector('button');
  const brand = document.querySelector('header .brand');
  const easing = getComputedStyle(intro).getPropertyValue('--ease-out').trim();
  const listeners = new AbortController();
@@ -30,20 +29,17 @@
 
  function close() {
   if (intro.hidden) return;
-  const returnFocus = document.activeElement === skip;
   intro.hidden = true;
   delete root.dataset.homeOpening;
   cancelAnimationFrame(frame);
   for (const animation of animations) animation.cancel();
   listeners.abort();
   clearTimeout(timeout);
-  if (returnFocus) brand.focus({ preventScroll: true });
  }
 
  root.dataset.homeOpening = celebration ? 'celebration' : '';
  intro.hidden = false;
  const timeout = alternate ? setTimeout(close, 5500) : 0;
- skip.addEventListener('click', close, { signal: listeners.signal });
  addEventListener('keydown', event => {
   if (event.key === 'Escape') close();
  }, { signal: listeners.signal });
