@@ -54,7 +54,5 @@
   play();
  });
 
- waitForGesture();
- if (document.readyState === 'complete') play();
- else addEventListener('load', play, { once: true });
+ play();
 })();
